@@ -1,27 +1,35 @@
 package org.example.champions
 
-import org.example.Dice
+import org.example.champions.archetypes.Archetype
+import org.example.champions.archetypes.ArchetypeFactory
+import org.example.champions.races.Race
 
-interface ChampionFactory<T : Champion> {
-    fun createChampion(): T
-}
-
-open class Champion (
-    val strength: Int,
-    val dexterity: Int,
-    val constitution: Int,
-    val intelligence: Int,
-    val wisdom: Int,
-    val charism: Int
+open class Champion(
+    val archetype: Archetype,
+    val race: Race,
 ) {
+    companion object {
+        fun createChampion(
+            archetypeFactory: ArchetypeFactory<out Archetype>,
+            race: Race,
+            diceType: String,
+            heroicAttributes: List<Int>? = null
+        ): Champion? {
+            val archetype = archetypeFactory.createArchetype(diceType, heroicAttributes) ?: return null
+            return Champion(archetype, race)
+        }
+    }
+
     override fun toString(): String {
-        return "(" +
-                "strength=$strength, " +
-                "dexterity=$dexterity, " +
-                "constitution=$constitution, " +
-                "intelligence=$intelligence, " +
-                "wisdom=$wisdom, " +
-                "charism=$charism" +
+        return "Champion(" +
+                "strength=${archetype.strength}, " +
+                "dexterity=${archetype.dexterity}, " +
+                "constitution=${archetype.constitution}, " +
+                "intelligence=${archetype.intelligence}, " +
+                "wisdom=${archetype.wisdom}, " +
+                "charisma=${archetype.charisma}, " +
+                "race=$race, " +
+                "archetype=${archetype::class.simpleName}" +
                 ")"
     }
 }
